@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valorant Roulette</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Roboto:wght@300;400;700&display=swap');
+
+        :root {
+            --val-red: #FF4655;
+            --val-dark: #0F1923;
+            --val-darker: #111F2C;
+            --val-light: #ECE8E1;
+            --val-grey: #768079;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        body {
+            background-color: var(--val-dark);
+            color: var(--val-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            padding: 20px 0;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 0 20px;
+        }
+
+        .header h1 {
+            font-family: 'Oswald', sans-serif;
+            font-size: 3.5rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--val-light);
+        }
+
+        .header span {
+            color: var(--val-red);
+        }
+
+        .header p {
+            color: var(--val-grey);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border: 1px solid #1F2B33;
+            background-color: var(--val-darker);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .tab-btn {
+            padding: 12px 50px;
+            background: transparent;
+            border: none;
+            color: var(--val-grey);
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 2px;
+        }
+
+        .tab-btn.active {
+            background-color: var(--val-red);
+            color: var(--val-light);
+        }
+
+        .tab-btn:hover:not(.active) {
+            color: var(--val-light);
+            background-color: rgba(255, 70, 85, 0.1);
+        }
+
+        /* Main Content */
+        .content-wrapper {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        .content-box {
+            width: 90%;
+            max-width: 750px;
+            background-color: var(--val-darker);
+            border: 1px solid #1F2B33;
+            border-top: 4px solid var(--val-red);
+            padding: 50px 40px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .content-section {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .content-section.active {
+            display: flex;
+        }
+
+        .category-label {
+            color: var(--val-grey);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        /* Agent Selection Grid */
+        .selection-controls {
+            width: 100%;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .select-all-btn {
+            background: transparent;
+            border: 1px solid var(--val-grey);
+            color: var(--val-grey);
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.3s;
+            border-radius: 3px;
+        }
+
+        .select-all-btn:hover {
+            border-color: var(--val-red);
+            color: var(--val-red);
+        }
+
+        .agent-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(65px, 1fr));
+            gap: 12px;
+            width: 100%;
+            margin-bottom: 35px;
+            padding: 15px;
+            border: 1px solid #1F2B33;
+            border-radius: 8px;
+            background: rgba(0,0,0,0.3);
+        }
+
+        .agent-tile {
+            width: 100%;
+            aspect-ratio: 1;
+            cursor: pointer;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+            position: relative;
+            background: #0F1923;
+        }
+
+        .agent-tile:hover {
+            border-color: var(--val-red);
+            transform: scale(1.05);
+            z-index: 2;
+        }
+
+        .agent-tile img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+        }
+
+        .agent-tile.disabled {
+            opacity: 0.15;
+            filter: grayscale(100%);
+            border-color: transparent;
+            transform: scale(1);
+        }
+
+        .agent-tile.disabled:hover {
+            border-color: var(--val-grey);
+            transform: scale(1);
+        }
+
+        /* Weapon Toggle Slider */
+        .toggle-wrapper {
+            width: 100%;
+            max-width: 350px;
+            margin: 0 auto 40px;
+            background: #1F2B33;
+            border-radius: 25px;
+            padding: 5px;
+            display: flex;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            width: calc(50% - 5px);
+            height: calc(100% - 10px);
+            background: var(--val-red);
+            border-radius: 20px;
+            transition: transform 0.3s ease;
+            z-index: 1;
+        }
+
+        .toggle-option {
+            flex: 1;
+            text-align: center;
+            padding: 10px 5px;
+            z-index: 2;
+            color: var(--val-grey);
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            transition: color 0.3s ease;
+            user-select: none;
+        }
+
+        .toggle-option.active {
+            color: var(--val-light);
+        }
+
+        /* Roulette Display */
+        .result-img {
+            width: 160px;
+            height: 160px;
+            object-fit: contain;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 0 15px rgba(255, 70, 85, 0.4));
+        }
+
+        .result-display {
+            font-family: 'Oswald', sans-serif;
+            font-size: 3rem;
+            text-transform: uppercase;
+            color: var(--val-light);
+            margin-bottom: 35px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.1s ease;
+        }
+
+        .result-display.spinning {
+            color: var(--val-red);
+            opacity: 0.8;
+        }
+
+        .roll-btn {
+            background-color: var(--val-light);
+            color: var(--val-dark);
+            border: none;
+            padding: 15px 60px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.4rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-radius: 2px;
+        }
+
+        .roll-btn:hover:not(:disabled) {
+            background-color: var(--val-red);
+            color: var(--val-light);
+        }
+
+        .roll-btn:disabled {
+            background-color: var(--val-grey);
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        /* Ad Containers */
+        .ad-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 30px auto;
+            text-align: center;
+            min-height: 250px;
+        }
+
+        .ad-side-desktop {
+            display: none;
+            position: fixed;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            width: 160px;
+            height: 600px;
+            z-index: 100;
+        }
+
+        @media (min-width: 1200px) {
+            .ad-side-desktop {
+                display: block;
+            }
+            .ad-mobile-bottom {
+                display: none; 
+            }
+        }
+
+        .ad-label {
+            font-size: 0.7rem;
+            color: var(--val-grey);
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* Footer & Privacy */
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.8rem;
+            color: var(--val-grey);
+            background-color: rgba(0,0,0,0.3);
+            width: 100%;
+        }
+
+        footer a {
+            color: var(--val-red);
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .privacy-container {
+            width: 90%;
+            max-width: 800px;
+            background: var(--val-darker);
+            padding: 40px;
+            border-radius: 8px;
+            line-height: 1.6;
+            display: none;
+            border-top: 4px solid var(--val-red);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            margin-bottom: 40px;
+        }
+
+        .privacy-container h1 { color: var(--val-red); margin-bottom: 20px; font-family: 'Oswald', sans-serif; text-transform: uppercase; }
+        .privacy-container h2 { color: var(--val-light); margin-top: 20px; margin-bottom: 10px; }
+        .privacy-container p { margin-bottom: 15px; color: var(--val-grey); }
+
+        @media (max-width: 600px) {
+            .header h1 { font-size: 2.2rem; }
+            .result-display { font-size: 2rem; }
+            .content-box { padding: 30px 20px; min-height: 400px; }
+            .tab-btn { padding: 10px 25px; font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Desktop Right Side Ad (160x600) -->
+    <div class="ad-side-desktop">
+        <span class="ad-label">Advertisement</span>
+        <script type="text/javascript">
+            atOptions = {
+                'key' : '560e5a626faee5fb76f4be8246128520',
+                'format' : 'iframe',
+                'height' : 600,
+                'width' : 160,
+                'params' : {}
+            };
+        </script>
+        <script type="text/javascript" src="https://www.highperformanceformat.com/560e5a626faee5fb76f4be8246128520/invoke.js"></script>
+    </div>
+
+    <div class="header">
+        <h1>Valorant <span>Roulette</span></h1>
+        <p>Randomizer for Agents & Weapons</p>
+    </div>
+
+    <!-- Main Roulette Page -->
+    <div id="roulette-page" class="content-wrapper">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('agents')">Agents</button>
+            <button class="tab-btn" onclick="switchTab('weapons')">Weapons</button>
+        </div>
+
+        <div class="content-box">
+            <!-- Agents Section -->
+            <div id="agents-section" class="content-section active">
+                <div class="category-label">Select Agents</div>
+                <div class="selection-controls">
+                    <button class="select-all-btn" onclick="toggleAllAgents(true)">Select All</button>
+                    <button class="select-all-btn" onclick="toggleAllAgents(false)">Clear</button>
+                </div>
+                <div id="agent-selection-grid" class="agent-grid"></div>
+                
+                <div class="category-label">Your Agent</div>
+                <img id="agent-img" class="result-img" src="" alt="Agent" style="display: none;">
+                <div id="agent-result" class="result-display">Ready</div>
+                <button class="roll-btn" onclick="roll('agent')">Spin</button>
+            </div>
+
+            <!-- Weapons Section -->
+            <div id="weapons-section" class="content-section">
+                <div class="category-label">Weapon Mode</div>
+                <div class="toggle-wrapper" onclick="toggleWeaponMode()">
+                    <div class="toggle-slider" id="weapon-slider"></div>
+                    <div class="toggle-option active" id="opt-all">All Weapons</div>
+                    <div class="toggle-option" id="opt-pistol">Pistols Only</div>
+                </div>
+
+                <div class="category-label">Your Weapon</div>
+                <img id="weapon-img" class="result-img" src="" alt="Weapon" style="display: none;">
+                <div id="weapon-result" class="result-display">Ready</div>
+                <button class="roll-btn" onclick="roll('weapon')">Spin</button>
+            </div>
+        </div>
+
+        <!-- Mobile Bottom Ad (300x250) -->
+        <div class="ad-container ad-mobile-bottom">
+            <span class="ad-label">Advertisement</span>
+            <script type="text/javascript">
+                atOptions = {
+                    'key' : '24de8a2e42bd068c07687a999dac1d2c',
+                    'format' : 'iframe',
+                    'height' : 250,
+                    'width' : 300,
+                    'params' : {}
+                };
+            </script>
+            <script type="text/javascript" src="https://www.highperformanceformat.com/24de8a2e42bd068c07687a999dac1d2c/invoke.js"></script>
+        </div>
+    </div>
+
+    <!-- Privacy Policy Page -->
+    <div id="privacy-page" class="privacy-container">
+        <h1>Privacy Policy</h1>
+        
+        <p>Welcome to Valorant Roulette. This Privacy Policy explains how we handle information when you use our tool.</p>
+
+        <h2>No Personal Data Collected</h2>
+        <p>We do not collect, store, or process any personal information. You do not need to create an account, log in, or provide any details to use the Valorant Roulette. The tool runs entirely in your browser.</p>
+
+        <h2>Advertising (Adsterra)</h2>
+        <p>To keep this tool free to use, we display advertisements provided by Adsterra. Adsterra is a third-party ad network that may use cookies, web beacons, and similar tracking technologies to serve and measure ads. They may automatically collect anonymized data such as your IP address, browser type, and device information to display relevant advertisements.</p>
+        <p>You can manage or disable cookies in your browser settings, or visit Google's Ads Settings to opt out of personalized advertising.</p>
+
+        <h2>Changes to This Policy</h2>
+        <p>We may update this Privacy Policy from time to time. Any changes will be posted on this page.</p>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <button class="roll-btn" onclick="togglePage('roulette')">Back to Roulette</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>Built for fun by <a href="https://jaguar-group.github.io" target="_blank">Jaguar Group</a> | <a href="javascript:void(0)" onclick="togglePage('privacy')">Privacy Policy</a></p>
+        <p style="margin-top: 10px; opacity: 0.7;">Not affiliated with Riot Games.</p>
+    </footer>
+
+    <script>
+        let agents = [];
+        let weapons = [];
+        let isRolling = false;
+        let weaponMode = "all"; // 'all' or 'pistols'
+
+        const pistolNames = ["Classic", "Shorty", "Frenzy", "Ghost", "Sheriff", "Bandit"];
+
+        // Placeholder image for custom/leaked entries that don't have official art yet
+        const placeholderImg = "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Warning_icon.svg/300px-Warning_icon.svg.png";
+
+        // Fetch real data from Valorant API to ensure all images work
+        async function loadGameData() {
+            try {
+                // Fetch Agents
+                const agentRes = await fetch('https://valorant-api.com/v1/agents?isPlayableCharacter=true');
+                const agentData = await agentRes.json();
+                
+                agents = agentData.data
+                    .map(a => ({ name: a.displayName, img: a.displayIcon, enabled: true }))
+                    .sort((a, b) => a.name.localeCompare(b.name));
+
+                // Add custom agents requested by user
+                ["Miks", "Tejo", "Veto", "Waylay"].forEach(name => {
+                    if(!agents.find(a => a.name === name)) {
+                        agents.push({ name, img: placeholderImg, enabled: true });
+                    }
+                });
+
+                renderAgentGrid();
+
+                // Fetch Weapons
+                const weaponRes = await fetch('https://valorant-api.com/v1/weapons');
+                const weaponData = await weaponRes.json();
+                
+                weapons = weaponData.data
+                    .map(w => ({ name: w.displayName, img: w.displayIcon }))
+                    .sort((a, b) => a.name.localeCompare(b.name));
+
+                // Add custom weapon requested by user
+                if(!weapons.find(w => w.name === "Bandit")) {
+                    weapons.push({ name: "Bandit", img: placeholderImg });
+                }
+
+            } catch (error) {
+                console.error("Failed to load Valorant data", error);
+                document.getElementById('agent-result').innerText = "Error";
+                document.getElementById('weapon-result').innerText = "Error";
+            }
+        }
+
+        // Load data when script runs
+        loadGameData();
+
+        function renderAgentGrid() {
+            const grid = document.getElementById('agent-selection-grid');
+            grid.innerHTML = '';
+            agents.forEach((agent, index) => {
+                const tile = document.createElement('div');
+                tile.className = 'agent-tile' + (agent.enabled ? '' : ' disabled');
+                tile.dataset.index = index;
+                tile.innerHTML = `<img src="${agent.img}" alt="${agent.name}" title="${agent.name}">`;
+                tile.onclick = () => toggleAgent(index);
+                grid.appendChild(tile);
+            });
+        }
+
+        function toggleAgent(index) {
+            agents[index].enabled = !agents[index].enabled;
+            const tile = document.querySelector(`.agent-tile[data-index="${index}"]`);
+            if (tile) {
+                tile.classList.toggle('disabled', !agents[index].enabled);
+            }
+        }
+
+        function toggleAllAgents(state) {
+            agents.forEach(a => a.enabled = state);
+            renderAgentGrid();
+        }
+
+        function toggleWeaponMode() {
+            weaponMode = weaponMode === "all" ? "pistols" : "all";
+            const slider = document.getElementById('weapon-slider');
+            const optAll = document.getElementById('opt-all');
+            const optPistol = document.getElementById('opt-pistol');
+
+            if (weaponMode === "pistols") {
+                slider.style.transform = "translateX(100%)";
+                optAll.classList.remove('active');
+                optPistol.classList.add('active');
+            } else {
+                slider.style.transform = "translateX(0%)";
+                optAll.classList.add('active');
+                optPistol.classList.remove('active');
+            }
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            document.getElementById(tabName + '-section').classList.add('active');
+            
+            if (tabName === 'agents') {
+                document.querySelectorAll('.tab-btn')[0].classList.add('active');
+            } else {
+                document.querySelectorAll('.tab-btn')[1].classList.add('active');
+            }
+        }
+
+        function togglePage(pageId) {
+            const roulette = document.getElementById('roulette-page');
+            const privacy = document.getElementById('privacy-page');
+            const header = document.querySelector('.header');
+            
+            if (pageId === 'privacy') {
+                roulette.style.display = 'none';
+                privacy.style.display = 'block';
+                header.style.display = 'none';
+            } else {
+                roulette.style.display = 'flex';
+                privacy.style.display = 'none';
+                header.style.display = 'block';
+            }
+            window.scrollTo(0, 0);
+        }
+
+        function roll(type) {
+            let arrayToUse = [];
+            
+            if (type === 'agent') {
+                arrayToUse = agents.filter(a => a.enabled);
+                if (arrayToUse.length === 0) {
+                    alert("Please select at least one agent!");
+                    return;
+                }
+            } else {
+                if (weaponMode === "pistols") {
+                    arrayToUse = weapons.filter(w => pistolNames.includes(w.name));
+                } else {
+                    arrayToUse = weapons;
+                }
+            }
+
+            if (isRolling || arrayToUse.length === 0) return;
+            isRolling = true;
+
+            const displayElement = document.getElementById(type + '-result');
+            const imgElement = document.getElementById(type + '-img');
+            const button = event.target;
+            
+            button.disabled = true;
+            displayElement.classList.add('spinning');
+
+            let interval = setInterval(() => {
+                const randomIndex = Math.floor(Math.random() * arrayToUse.length);
+                const item = arrayToUse[randomIndex];
+                
+                displayElement.innerText = item.name;
+                
+                if(item.img) {
+                    imgElement.src = item.img;
+                    imgElement.style.display = 'block';
+                } else {
+                    imgElement.style.display = 'none';
+                }
+            }, 80);
+
+            setTimeout(() => {
+                clearInterval(interval);
+                const finalIndex = Math.floor(Math.random() * arrayToUse.length);
+                const finalItem = arrayToUse[finalIndex];
+                
+                displayElement.innerText = finalItem.name;
+                
+                if(finalItem.img) {
+                    imgElement.src = finalItem.img;
+                    imgElement.style.display = 'block';
+                } else {
+                    imgElement.style.display = 'none';
+                }
+                
+                displayElement.classList.remove('spinning');
+                button.disabled = false;
+                isRolling = false;
+            }, 1500);
+        }
+    </script>
+
+</body>
+</html>
