@@ -103,7 +103,7 @@
         }
 
         .content-box {
-            width: 90%;
+            width: min(90%, 750px);
             max-width: 750px;
             background-color: var(--val-darker);
             border: 1px solid #1F2B33;
@@ -321,11 +321,18 @@
             display: none;
             position: fixed;
             top: 50%;
-            right: 20px;
             transform: translateY(-50%);
             width: 160px;
             height: 600px;
             z-index: 100;
+        }
+
+        .ad-side-desktop.left {
+            left: 20px;
+        }
+
+        .ad-side-desktop.right {
+            right: 20px;
         }
 
         @media (min-width: 1200px) {
@@ -334,6 +341,9 @@
             }
             .ad-mobile-bottom {
                 display: none; 
+            }
+            .content-box {
+                max-width: min(750px, calc(100vw - 380px));
             }
         }
 
@@ -389,8 +399,22 @@
 </head>
 <body>
 
-    <!-- Desktop Right Side Ad (160x600) -->
-    <div class="ad-side-desktop">
+    <!-- Desktop Side Ads (160x600) -->
+    <div class="ad-side-desktop left">
+        <span class="ad-label">Advertisement</span>
+        <script type="text/javascript">
+            atOptions = {
+                'key' : '560e5a626faee5fb76f4be8246128520',
+                'format' : 'iframe',
+                'height' : 600,
+                'width' : 160,
+                'params' : {}
+            };
+        </script>
+        <script type="text/javascript" src="https://www.highperformanceformat.com/560e5a626faee5fb76f4be8246128520/invoke.js"></script>
+    </div>
+
+    <div class="ad-side-desktop right">
         <span class="ad-label">Advertisement</span>
         <script type="text/javascript">
             atOptions = {
